@@ -45,6 +45,25 @@ COLOR_SECONDARY_CONTAINER = "#fe6b6e"
 COLOR_SELECTED_BG = "#dde7f8"
 COLOR_SELECTED_BORDER = "#0c3474"
 
+# Fuente segun sistema operativo: "Segoe UI" no existe en macOS/Linux,
+# ahi Tkinter caeria a una fuente generica sin avisar. Con esto se ve
+# consistente y pulido en Windows, Mac y Linux.
+if sys.platform == "win32":
+    FONT_FAMILY = "Segoe UI"
+elif sys.platform == "darwin":
+    FONT_FAMILY = "Helvetica Neue"
+else:
+    FONT_FAMILY = "DejaVu Sans"
+
+# Fuente monoespaciada (para logs/consolas): "Consolas" tampoco existe
+# fuera de Windows.
+if sys.platform == "win32":
+    MONO_FONT_FAMILY = "Consolas"
+elif sys.platform == "darwin":
+    MONO_FONT_FAMILY = "Menlo"
+else:
+    MONO_FONT_FAMILY = "DejaVu Sans Mono"
+
 
 class GeneradorContratosApp:
     def __init__(self, root):
@@ -117,7 +136,7 @@ class GeneradorContratosApp:
             lbl_logo = Label(
                 logo_frame,
                 text="MCBrokers",
-                font=("Segoe UI", 16, "bold"),
+                font=(FONT_FAMILY, 16, "bold"),
                 fg=COLOR_BTN_PRIMARY,
                 bg=COLOR_BG
             )
@@ -126,7 +145,7 @@ class GeneradorContratosApp:
         titulo = Label(
             header,
             text="GENERADOR DE CONTRATOS",
-            font=("Segoe UI", 18, "bold"),
+            font=(FONT_FAMILY, 18, "bold"),
             fg=COLOR_TEXT,
             bg=COLOR_BG
         )
@@ -137,7 +156,7 @@ class GeneradorContratosApp:
             header, text="AYUDA", width=12,
             command=self._mostrar_ayuda,
             bg=COLOR_BTN_SECONDARY, fg=COLOR_TEXT, relief="flat",
-            font=("Segoe UI", 10, "bold"),
+            font=(FONT_FAMILY, 10, "bold"),
             cursor="hand2"
         )
         btn_ayuda.pack(side="right", pady=10)
@@ -167,13 +186,13 @@ class GeneradorContratosApp:
 
         self.lbl_status = Label(
             footer, text="[SISTEMA] Listo para procesar. Por favor cargue un archivo Excel.",
-            font=("Consolas", 9), fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG
+            font=(MONO_FONT_FAMILY, 9), fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG
         )
         self.lbl_status.pack(side="left", pady=5)
 
         version = Label(
             footer, text="v2.4.0 - MCBrokers Local & Seguro",
-            font=("Consolas", 9), fg=COLOR_TEXT_MUTED, bg=COLOR_BG
+            font=(MONO_FONT_FAMILY, 9), fg=COLOR_TEXT_MUTED, bg=COLOR_BG
         )
         version.pack(side="right", pady=5)
 
@@ -189,7 +208,7 @@ class GeneradorContratosApp:
 
         titulo = Label(
             header_frame, text="ARCHIVO EXCEL",
-            font=("Segoe UI", 13, "bold"),
+            font=(FONT_FAMILY, 13, "bold"),
             fg=COLOR_BTN_PRIMARY, bg=COLOR_PANEL
         )
         titulo.pack(pady=8)
@@ -202,7 +221,7 @@ class GeneradorContratosApp:
             btn_frame, text="CARGAR EXCEL",
             command=self._cargar_excel,
             bg=COLOR_BTN_PRIMARY, fg="white", relief="flat",
-            font=("Segoe UI", 12, "bold"),
+            font=(FONT_FAMILY, 12, "bold"),
             width=20, height=1,
             cursor="hand2"
         )
@@ -211,7 +230,7 @@ class GeneradorContratosApp:
         # Info del archivo
         self.lbl_excel_info = Label(
             frame, text="Ningun archivo cargado",
-            font=("Segoe UI", 10), fg=COLOR_TEXT_MUTED, bg=COLOR_PANEL,
+            font=(FONT_FAMILY, 10), fg=COLOR_TEXT_MUTED, bg=COLOR_PANEL,
             justify="center"
         )
         self.lbl_excel_info.pack(pady=5)
@@ -223,7 +242,7 @@ class GeneradorContratosApp:
         # Columnas detectadas
         cols_header = Label(
             frame, text="COLUMNAS DETECTADAS",
-            font=("Segoe UI", 11, "bold"),
+            font=(FONT_FAMILY, 11, "bold"),
             fg=COLOR_TEXT, bg=COLOR_PANEL,
             anchor="w"
         )
@@ -238,7 +257,7 @@ class GeneradorContratosApp:
 
         self.list_columnas = Listbox(
             list_frame, bg=COLOR_PANEL, fg=COLOR_BTN_PRIMARY,
-            font=("Consolas", 10), selectmode=SINGLE,
+            font=(MONO_FONT_FAMILY, 10), selectmode=SINGLE,
             yscrollcommand=scrollbar.set, relief="flat",
             highlightthickness=0, bd=0,
             selectbackground=COLOR_BTN_PRIMARY,
@@ -259,7 +278,7 @@ class GeneradorContratosApp:
 
         titulo = Label(
             header_frame, text="CONTRATOS DISPONIBLES",
-            font=("Segoe UI", 13, "bold"),
+            font=(FONT_FAMILY, 13, "bold"),
             fg=COLOR_BTN_PRIMARY, bg=COLOR_PANEL
         )
         titulo.pack(pady=8)
@@ -280,7 +299,7 @@ class GeneradorContratosApp:
                 btn_frame, text=text, width=10,
                 command=cmd,
                 bg=COLOR_BTN_SECONDARY, fg=COLOR_TEXT, relief="flat",
-                font=("Segoe UI", 9, "bold"),
+                font=(FONT_FAMILY, 9, "bold"),
                 cursor="hand2"
             ).pack(side="left", padx=2)
 
@@ -327,7 +346,7 @@ class GeneradorContratosApp:
                 self.frame_contratos,
                 text="No hay contratos configurados",
                 fg=COLOR_TEXT_MUTED, bg=COLOR_PANEL,
-                font=("Segoe UI", 10)
+                font=(FONT_FAMILY, 10)
             ).pack(pady=20)
             return
 
@@ -349,7 +368,7 @@ class GeneradorContratosApp:
             # Checkbox grande y visible (glifo unicode grande, no el
             # Checkbutton nativo diminuto de Tk)
             check_lbl = Label(
-                item, text="\u2610", font=("Segoe UI", 22, "bold"),
+                item, text="\u2610", font=(FONT_FAMILY, 22, "bold"),
                 fg=(COLOR_TEXT_MUTED if existe else COLOR_BORDER),
                 bg=COLOR_PANEL, width=2
             )
@@ -369,7 +388,7 @@ class GeneradorContratosApp:
             lbl_estado = Label(
                 nombre_frame,
                 text=f"[{estado}]",
-                font=("Segoe UI", 10, "bold"),
+                font=(FONT_FAMILY, 10, "bold"),
                 fg=color_estado, bg=COLOR_PANEL
             )
             lbl_estado.pack(side="left")
@@ -377,7 +396,7 @@ class GeneradorContratosApp:
             nombre = Label(
                 nombre_frame,
                 text=f" {c['nombre']}",
-                font=("Segoe UI", 11, "bold" if existe else "normal"),
+                font=(FONT_FAMILY, 11, "bold" if existe else "normal"),
                 fg=COLOR_TEXT, bg=COLOR_PANEL,
                 anchor="w", justify="left"
             )
@@ -387,7 +406,7 @@ class GeneradorContratosApp:
             desc = Label(
                 info_frame,
                 text=c["descripcion"],
-                font=("Segoe UI", 9),
+                font=(FONT_FAMILY, 9),
                 fg=COLOR_TEXT_SECONDARY, bg=COLOR_PANEL,
                 anchor="w", wraplength=280, justify="left"
             )
@@ -402,7 +421,7 @@ class GeneradorContratosApp:
                 vars_lbl = Label(
                     info_frame,
                     text=vars_text,
-                    font=("Consolas", 8),
+                    font=(MONO_FONT_FAMILY, 8),
                     fg=COLOR_SECONDARY, bg=COLOR_PANEL,
                     anchor="w"
                 )
@@ -468,7 +487,7 @@ class GeneradorContratosApp:
 
         titulo = Label(
             header_frame, text="GENERACION",
-            font=("Segoe UI", 13, "bold"),
+            font=(FONT_FAMILY, 13, "bold"),
             fg=COLOR_BTN_PRIMARY, bg=COLOR_PANEL
         )
         titulo.pack(pady=8)
@@ -479,14 +498,14 @@ class GeneradorContratosApp:
 
         Label(
             config_frame, text="COLUMNA ID (NOMBRE CARPETA):",
-            font=("Segoe UI", 10, "bold"), fg=COLOR_TEXT, bg=COLOR_PANEL,
+            font=(FONT_FAMILY, 10, "bold"), fg=COLOR_TEXT, bg=COLOR_PANEL,
             anchor="w"
         ).pack(fill="x")
 
         self.combo_id = ttk.Combobox(
             config_frame, values=["NOMBRE", "ID", "EMAIL"],
             width=25, state="readonly",
-            font=("Segoe UI", 10)
+            font=(FONT_FAMILY, 10)
         )
         self.combo_id.set("NOMBRE")
         self.combo_id.pack(pady=5, fill="x")
@@ -498,7 +517,7 @@ class GeneradorContratosApp:
         # Resumen de proceso
         resumen_header = Label(
             frame, text="RESUMEN DE PROCESO",
-            font=("Segoe UI", 11, "bold"),
+            font=(FONT_FAMILY, 11, "bold"),
             fg=COLOR_TEXT, bg=COLOR_PANEL,
             anchor="w"
         )
@@ -510,7 +529,7 @@ class GeneradorContratosApp:
         self.lbl_resumen = Label(
             self.frame_resumen,
             text="Registros en Excel: 0\nDocumentos Seleccionados: 0\nPaquetes a Generar: 0",
-            font=("Segoe UI", 10),
+            font=(FONT_FAMILY, 10),
             fg=COLOR_TEXT, bg=COLOR_PANEL_ALT,
             justify="left", anchor="w"
         )
@@ -525,7 +544,7 @@ class GeneradorContratosApp:
             frame, text="GENERAR CONTRATOS",
             command=self._iniciar_generacion,
             bg=COLOR_SECONDARY_CONTAINER, fg="white", relief="flat",
-            font=("Segoe UI", 14, "bold"),
+            font=(FONT_FAMILY, 14, "bold"),
             width=22, height=2,
             state=DISABLED,
             cursor="hand2"
@@ -537,7 +556,7 @@ class GeneradorContratosApp:
             frame, text="ABRIR CARPETA DE SALIDA",
             command=self._abrir_carpeta,
             bg=COLOR_BTN_SECONDARY, fg=COLOR_TEXT, relief="flat",
-            font=("Segoe UI", 10, "bold"),
+            font=(FONT_FAMILY, 10, "bold"),
             width=25, height=1,
             cursor="hand2"
         )
@@ -561,14 +580,14 @@ class GeneradorContratosApp:
 
         Label(
             log_header, text="LOG DEL SISTEMA V2.4.0",
-            font=("Segoe UI", 10, "bold"),
+            font=(FONT_FAMILY, 10, "bold"),
             fg="white", bg=COLOR_LOG_BG,
             anchor="w"
         ).pack(side="left", pady=5)
 
         self.txt_log = scrolledtext.ScrolledText(
             log_frame, height=5,
-            font=("Consolas", 9),
+            font=(MONO_FONT_FAMILY, 9),
             bg=COLOR_LOG_BG, fg=COLOR_LOG_TEXT,
             relief="flat", state=DISABLED,
             wrap="word",
@@ -882,7 +901,7 @@ AGREGAR NUEVOS CONTRATOS
         top.configure(bg=COLOR_BG)
 
         textbox = scrolledtext.ScrolledText(
-            top, font=("Consolas", 11),
+            top, font=(MONO_FONT_FAMILY, 11),
             bg=COLOR_LOG_BG, fg=COLOR_LOG_TEXT,
             relief="flat", wrap="word"
         )

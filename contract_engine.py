@@ -20,6 +20,87 @@ from docx import Document
 from openpyxl import load_workbook
 
 
+# ============================================================
+# Conversion de numero a letras (formato legal MXN)
+# Ej: 850.50 -> "OCHOCIENTOS CINCUENTA PESOS 50/100 M.N."
+# ============================================================
+_UNIDADES = ["", "UNO", "DOS", "TRES", "CUATRO", "CINCO", "SEIS", "SIETE",
+             "OCHO", "NUEVE", "DIEZ", "ONCE", "DOCE", "TRECE", "CATORCE",
+             "QUINCE", "DIECISEIS", "DIECISIETE", "DIECIOCHO", "DIECINUEVE"]
+_DECENAS = ["", "", "VEINTE", "TREINTA", "CUARENTA", "CINCUENTA", "SESENTA",
+            "SETENTA", "OCHENTA", "NOVENTA"]
+_CENTENAS = ["", "CIENTO", "DOSCIENTOS", "TRESCIENTOS", "CUATROCIENTOS",
+             "QUINIENTOS", "SEISCIENTOS", "SETECIENTOS", "OCHOCIENTOS",
+             "NOVECIENTOS"]
+
+
+def _grupo_a_letras(n):
+    """Convierte un numero de 0 a 999 a letras."""
+    if n == 0:
+        return ""
+    if n == 100:
+        return "CIEN"
+    texto = ""
+    if n >= 100:
+        texto += _CENTENAS[n // 100] + " "
+        n %= 100
+    if 21 <= n <= 29:
+        # veintiuno, veintidos, veintitres... (una sola palabra)
+        especiales = {21: "VEINTIUNO", 22: "VEINTIDOS", 23: "VEINTITRES",
+                      24: "VEINTICUATRO", 25: "VEINTICINCO", 26: "VEINTISEIS",
+                      27: "VEINTISIETE", 28: "VEINTIOCHO", 29: "VEINTINUEVE"}
+        texto += especiales[n]
+    elif n >= 20:
+        texto += _DECENAS[n // 10]
+        if n % 10:
+            texto += " Y " + _UNIDADES[n % 10]
+    elif n > 0:
+        texto += _UNIDADES[n]
+    return texto.strip()
+
+
+def numero_a_letras(numero):
+    """Convierte un numero (entero o decimal) a su representacion en
+    letras usada normalmente en contratos y documentos legales
+    mexicanos, ej: 1234.50 -> 'MIL DOSCIENTOS TREINTA Y CUATRO PESOS
+    50/100 M.N.'
+    """
+    try:
+        numero = float(str(numero).replace(",", "").replace("$", "").strip())
+    except (ValueError, TypeError):
+        return ""
+
+    entero = int(numero)
+    centavos = round((numero - entero) * 100)
+
+    if entero == 0:
+        letras = "CERO"
+    else:
+        partes = []
+        millones, resto = divmod(entero, 1_000_000)
+        miles, unidades = divmod(resto, 1000)
+
+        if millones:
+            if millones == 1:
+                partes.append("UN MILLON")
+            else:
+                partes.append(_grupo_a_letras(millones) + " MILLONES")
+        if miles:
+            if miles == 1:
+                partes.append("MIL")
+            else:
+                partes.append(_grupo_a_letras(miles) + " MIL")
+        if unidades or not partes:
+            partes.append(_grupo_a_letras(unidades))
+
+        letras = " ".join(p for p in partes if p).strip()
+        # Apocope: "UNO" -> "UN" antes de "PESOS" (ej. "VEINTIUNO" -> "VEINTIUN")
+        if letras.endswith("UNO"):
+            letras = letras[:-3] + "UN"
+
+    return f"{letras} PESOS {centavos:02d}/100 M.N."
+
+
 class ContractEngine:
     """Motor principal para generacion masiva de contratos."""
 
@@ -163,6 +244,15 @@ class ContractEngine:
                 # Fecha del dia de generacion, disponible siempre como
                 # {{FECHA_HOY}} sin necesidad de que venga en el Excel.
                 registro.setdefault("FECHA_HOY", datetime.now().strftime("%d/%m/%Y"))
+
+                # Sueldo con letra (formato legal), calculado
+                # automaticamente a partir de las columnas de salario
+                # del Excel. Disponible como {{SALARIO_REAL_DIARIO_LETRA}}
+                # y {{SALARIO_BASE_DE_COTIZACION_LETRA}}.
+                for campo_monto in ("SALARIO_REAL_DIARIO", "SALARIO_BASE_DE_COTIZACION"):
+                    valor_monto = registro.get(campo_monto, "")
+                    if valor_monto:
+                        registro[f"{campo_monto}_LETRA"] = numero_a_letras(valor_monto)
 
                 registros.append(registro)
 
